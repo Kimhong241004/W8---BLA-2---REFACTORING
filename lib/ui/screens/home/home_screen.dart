@@ -1,5 +1,7 @@
+import 'package:blabla/data/repositories/location/location_repository.dart';
+import 'package:blabla/data/repositories/ride/ride_repository.dart';
+import 'package:blabla/data/repositories/ride_preference/ride_preference_repository.dart';
 import 'package:blabla/model/ride_pref/ride_pref.dart';
-import 'package:blabla/services/ride_prefs_service.dart';
 import 'package:flutter/material.dart';
 import '../../../utils/animations_util.dart';
 import '../../theme/theme.dart';
@@ -15,7 +17,16 @@ const String blablaHomeImagePath = 'assets/images/blabla_home.png';
 /// - Or select a last entered ride preferences and launch a search on it
 ///
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final LocationRepository locationRepository;
+  final RideRepository rideRepository;
+  final RidePreferenceRepository ridePreferenceRepository;
+  
+  const HomeScreen({
+    super.key,
+    required this.locationRepository,
+    required this.rideRepository,
+    required this.ridePreferenceRepository,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -24,12 +35,18 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   void onRidePrefSelected(RidePreference selectedPreference) async {
     // 1- Ask the service to update the current preference
-    RidePrefsService.selectPreference(selectedPreference);
+    widget.ridePreferenceRepository.selectPreference(selectedPreference);
 
     // 2 - Navigate to the rides screen
     await Navigator.of(
       context,
-    ).push(AnimationUtils.createBottomToTopRoute(RidesSelectionScreen()));
+    ).push(AnimationUtils.createBottomToTopRoute(
+      RidesSelectionScreen(
+        locationRepository: widget.locationRepository,
+        ridePreferenceRepository: widget.ridePreferenceRepository,
+        rideRepository: widget.rideRepository,
+      ),
+    ));
 
     // 3 - After wait  - Update the state   - TODO Improve this with proper state managagement
     setState(() {});
@@ -66,7 +83,9 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               // 2 - THE FORM
               BlaRidePreferencePicker(
-                initRidePreference: RidePrefsService.selectedPreference,
+                locationRepository: widget.locationRepository,
+                ridePreferenceRepository: widget.ridePreferenceRepository,
+                initRidePreference: widget.ridePreferenceRepository.getSelectedPreference(),
                 onRidePreferenceSelected: onRidePrefSelected,
               ),
               SizedBox(height: BlaSpacings.m),
@@ -82,7 +101,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildHistory() {
     // Reverse the history of preferences
-    List<RidePreference> history = RidePrefsService.preferenceHistory.reversed
+    List<RidePreference> history = widget.ridePreferenceRepository.getPreferenceHistory().reversed
         .toList();
     return SizedBox(
       height: 200, // Set a fixed height

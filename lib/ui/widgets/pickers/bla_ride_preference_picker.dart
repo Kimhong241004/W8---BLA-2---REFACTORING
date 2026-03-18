@@ -1,10 +1,11 @@
+import 'package:blabla/data/repositories/location/location_repository.dart';
+import 'package:blabla/data/repositories/ride_preference/ride_preference_repository.dart';
 import 'package:blabla/ui/widgets/buttons/bla_button.dart';
 import 'package:blabla/ui/widgets/display/bla_divider.dart';
 import 'package:flutter/material.dart';
 
 import '../../../model/ride/locations.dart';
 import '../../../model/ride_pref/ride_pref.dart';
-import '../../../services/ride_prefs_service.dart';
 import '../../../utils/animations_util.dart';
 import '../../../utils/date_time_utils.dart';
 import '../../theme/theme.dart';
@@ -20,10 +21,14 @@ import 'bla_seat_picker.dart';
 ///   - A number of seats
 ///
 class BlaRidePreferencePicker extends StatefulWidget {
+  final LocationRepository locationRepository;
+  final RidePreferenceRepository ridePreferenceRepository;
   final RidePreference? initRidePreference; // optional initial preference.
 
   const BlaRidePreferencePicker({
     super.key,
+    required this.locationRepository,
+    required this.ridePreferenceRepository,
     this.initRidePreference,
     required this.onRidePreferenceSelected,
   });
@@ -80,7 +85,10 @@ class _BlaRidePreferencePickerState extends State<BlaRidePreferencePicker> {
     // 1- Select a location
     Location? selectedLocation = await Navigator.of(context).push<Location>(
       AnimationUtils.createBottomToTopRoute(
-        BlaLocationPicker(initLocation: departure),
+        BlaLocationPicker(
+          locationRepository: widget.locationRepository,
+          initLocation: departure,
+        ),
       ),
     );
 
@@ -96,7 +104,10 @@ class _BlaRidePreferencePickerState extends State<BlaRidePreferencePicker> {
     // 1- Select a arrival
     Location? selectedLocation = await Navigator.of(context).push<Location>(
       AnimationUtils.createBottomToTopRoute(
-        BlaLocationPicker(initLocation: arrival),
+        BlaLocationPicker(
+          locationRepository: widget.locationRepository,
+          initLocation: arrival,
+        ),
       ),
     );
 
@@ -114,7 +125,7 @@ class _BlaRidePreferencePickerState extends State<BlaRidePreferencePicker> {
       AnimationUtils.createRightToLeftRoute(
         BlaSeatPicker(
           initSeats: requestedSeats,
-          maxSeat: RidePrefsService.maxAllowedSeats,
+          maxSeat: 8,  // Default max seats, can be made configurable
         ),
       ),
     );

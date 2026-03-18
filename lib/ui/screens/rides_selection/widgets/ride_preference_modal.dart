@@ -1,3 +1,5 @@
+import 'package:blabla/data/repositories/location/location_repository.dart';
+import 'package:blabla/data/repositories/ride_preference/ride_preference_repository.dart';
 import 'package:blabla/ui/widgets/pickers/bla_ride_preference_picker.dart';
 import 'package:flutter/material.dart';
 
@@ -10,9 +12,16 @@ import '../../../widgets/buttons/bla_icon_button.dart';
 // Wrap the ride preference picker within a modal 
 //
 class RidePreferenceModal extends StatefulWidget {
-  const RidePreferenceModal({super.key, required this.initialPreference});
-
+  final LocationRepository locationRepository;
+  final RidePreferenceRepository ridePreferenceRepository;
   final RidePreference? initialPreference;
+
+  const RidePreferenceModal({
+    super.key,
+    required this.locationRepository,
+    required this.ridePreferenceRepository,
+    required this.initialPreference,
+  });
 
   @override
   State<RidePreferenceModal> createState() => _RidePreferenceModalState();
@@ -54,6 +63,8 @@ class _RidePreferenceModalState extends State<RidePreferenceModal> {
               child: Padding(
                 padding: const EdgeInsets.all(10),
                 child: BlaRidePreferencePicker(
+                  locationRepository: widget.locationRepository,
+                  ridePreferenceRepository: widget.ridePreferenceRepository,
                   initRidePreference: widget.initialPreference,
                   onRidePreferenceSelected: onRidePreferenceSelected,
                 ),

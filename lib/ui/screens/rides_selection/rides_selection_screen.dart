@@ -1,8 +1,9 @@
+import 'package:blabla/data/repositories/location/location_repository.dart';
+import 'package:blabla/data/repositories/ride/ride_repository.dart';
+import 'package:blabla/data/repositories/ride_preference/ride_preference_repository.dart';
 import 'package:flutter/material.dart';
 import '../../../model/ride/ride.dart';
 import '../../../model/ride_pref/ride_pref.dart';
-import '../../../services/ride_prefs_service.dart';
-import '../../../services/rides_service.dart';
 import '../../../utils/animations_util.dart' show AnimationUtils;
 import '../../theme/theme.dart';
 import 'widgets/ride_preference_modal.dart';
@@ -16,7 +17,16 @@ import 'widgets/rides_selection_tile.dart';
 ///   -  activate some filters.
 ///
 class RidesSelectionScreen extends StatefulWidget {
-  const RidesSelectionScreen({super.key});
+  final LocationRepository locationRepository;
+  final RidePreferenceRepository ridePreferenceRepository;
+  final RideRepository rideRepository;
+
+  const RidesSelectionScreen({
+    super.key,
+    required this.locationRepository,
+    required this.ridePreferenceRepository,
+    required this.rideRepository,
+  });
 
   @override
   State<RidesSelectionScreen> createState() => _RidesSelectionScreenState();
@@ -36,23 +46,27 @@ class _RidesSelectionScreenState extends State<RidesSelectionScreen> {
   }
 
   RidePreference get selectedRidePreference =>
-      RidePrefsService.selectedPreference!; // not null at this state
+      widget.ridePreferenceRepository.getSelectedPreference()!; // not null at this state
 
   List<Ride> get matchingRides =>
-      RidesService.getRidesFor(selectedRidePreference);
+      widget.rideRepository.getRidesFor(selectedRidePreference);
 
   void onPreferencePressed() async {
     // 1 - Navigate to the rides preference picker
     RidePreference? newPreference = await Navigator.of(context)
         .push<RidePreference>(
           AnimationUtils.createRightToLeftRoute(
-            RidePreferenceModal(initialPreference: selectedRidePreference),
+            RidePreferenceModal(
+              locationRepository: widget.locationRepository,
+              ridePreferenceRepository: widget.ridePreferenceRepository,
+              initialPreference: selectedRidePreference,
+            ),
           ),
         );
 
     if (newPreference != null) {
-      // 2 - Ask the service to update the current preference
-      RidePrefsService.selectPreference(newPreference);
+      // 2 - Ask the repository to update the current preference
+      widget.ridePreferenceRepository.selectPreference(newPreference);
 
       // 3 -   Update the widget state  - TODO Improve this with proper state managagement
       setState(() {});
