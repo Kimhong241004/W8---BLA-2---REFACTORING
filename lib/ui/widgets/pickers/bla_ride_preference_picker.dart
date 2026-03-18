@@ -86,7 +86,6 @@ class _BlaRidePreferencePickerState extends State<BlaRidePreferencePicker> {
     Location? selectedLocation = await Navigator.of(context).push<Location>(
       AnimationUtils.createBottomToTopRoute(
         BlaLocationPicker(
-          locationRepository: widget.locationRepository,
           initLocation: departure,
         ),
       ),
@@ -105,7 +104,6 @@ class _BlaRidePreferencePickerState extends State<BlaRidePreferencePicker> {
     Location? selectedLocation = await Navigator.of(context).push<Location>(
       AnimationUtils.createBottomToTopRoute(
         BlaLocationPicker(
-          locationRepository: widget.locationRepository,
           initLocation: arrival,
         ),
       ),

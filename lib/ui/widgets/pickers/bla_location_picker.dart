@@ -1,4 +1,4 @@
-import 'package:blabla/data/repositories/location/location_repository.dart';
+import 'package:blabla/ui/providers/repository_provider.dart';
 import 'package:blabla/ui/widgets/display/bla_divider.dart';
 import 'package:flutter/material.dart';
 
@@ -9,12 +9,10 @@ import '../../theme/theme.dart';
 /// A  Location Picker is a view to pick a Location:
 ///
 class BlaLocationPicker extends StatefulWidget {
-  final LocationRepository locationRepository;
   final Location? initLocation; // optional initial location
 
   const BlaLocationPicker({
     super.key,
-    required this.locationRepository,
     required this.initLocation,
   });
 
@@ -55,7 +53,8 @@ class _BlaLocationPickerState extends State<BlaLocationPicker> {
     if (currentSearchText.length < 2) {
       return [];
     }
-    return widget.locationRepository.getAvailableLocations()
+    final repositories = RepositoryProvider.of(context);
+    return repositories.locationRepository.getAvailableLocations()
         .where(
           (location) => location.name.toUpperCase().contains(
             currentSearchText.toUpperCase(),
